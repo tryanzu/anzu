@@ -16,6 +16,10 @@ type User struct {
 	Roles       []UserRole         `bson:"roles" json:"roles,omitempty"`
 	Permissions []string           `bson:"permissions" json:"permissions,omitempty"`
 
+	// UserNameSlug is read for the views only: json-hidden so direct
+	// serializations stay as they were, omitempty so inserts write no empty slug.
+	UserNameSlug string `bson:"username_slug,omitempty" json:"-"`
+
 	Profile map[string]interface{} `bson:"profile,omitempty" json:"profile,omitempty"`
 	Gaming  UserGaming             `bson:"gaming,omitempty" json:"gaming,omitempty"`
 
@@ -23,6 +27,10 @@ type User struct {
 	Validated bool      `bson:"validated" json:"validated"`
 	Banned    bool      `bson:"banned" json:"banned"`
 	Created   time.Time `bson:"created_at" json:"created_at"`
+
+	// Country is the top-level country written by profile updates. It is
+	// read for the views only: json-hidden, omitempty so inserts write none.
+	Country string `bson:"country,omitempty" json:"-"`
 }
 
 type UserPrivate struct {
