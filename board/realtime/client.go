@@ -207,7 +207,7 @@ func (c *Client) readAuth(e SocketEvent) {
 	event := SocketEvent{
 		Event: "auth:my",
 		Params: map[string]interface{}{
-			"user": usr,
+			"user": usr.Self(),
 		},
 	}
 	c.SafeWrite(event.encode())
