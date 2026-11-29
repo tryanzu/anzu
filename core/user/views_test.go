@@ -8,6 +8,7 @@ import (
 	"time"
 
 	. "github.com/smartystreets/goconvey/convey"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"golang.org/x/crypto/bcrypt"
 
@@ -303,5 +304,70 @@ func TestUserViews(t *testing.T) {
 			So(after[key], ShouldResemble, value)
 		}
 		So(strings.Join(without(keysOf(after), "username_slug"), ","), ShouldEqual, strings.Join(keysOf(before), ","))
+	})
+}
+
+// decodeAll decodes one stored users document into every stored struct.
+func decodeAll(doc bson.M) map[string]viewer {
+	raw, err := bson.Marshal(doc)
+	So(err, ShouldBeNil)
+	var (
+		core    coreuser.User
+		mod     user.User
+		private user.UserPrivate
+		simple  user.UserSimple
+		basic   user.UserBasic
+		legacy  model.User
+	)
+	for _, target := range []interface{}{&core, &mod, &private, &simple, &basic, &legacy} {
+		So(bson.Unmarshal(raw, target), ShouldBeNil)
+	}
+	return map[string]viewer{
+		"core/user.User":           core,
+		"modules/user.User":        mod,
+		"modules/user.UserPrivate": private,
+		"modules/user.UserSimple":  simple,
+		"modules/user.UserBasic":   basic,
+		"board/legacy/model.User":  legacy,
+	}
+}
+
+func TestPublicUserCountry(t *testing.T) {
+	Convey("PublicUser shows the country profile updates write", t, func() {
+		Convey("the top-level country wins over a conflicting profile.country", func() {
+			doc := bson.M{
+				"_id": primitive.NewObjectID(), "username": "fixtureuser",
+				"country": "BR", "profile": bson.M{"country": fixtureCountry},
+			}
+			for name, v := range decodeAll(doc) {
+				So(name+"="+v.Public().Profile.Country, ShouldEqual, name+"=BR")
+			}
+		})
+
+		Convey("profile.country is used for documents without a top-level country", func() {
+			doc := bson.M{
+				"_id": primitive.NewObjectID(), "username": "fixtureuser",
+				"profile": bson.M{"country": fixtureCountry},
+			}
+			for name, v := range decodeAll(doc) {
+				if name == "modules/user.UserSimple" || name == "modules/user.UserBasic" {
+					// These structs read only the top-level country.
+					continue
+				}
+				So(name+"="+v.Public().Profile.Country, ShouldEqual, name+"="+fixtureCountry)
+			}
+		})
+
+		Convey("the top-level country never reaches a direct serialization", func() {
+			doc := bson.M{"_id": primitive.NewObjectID(), "username": "fixtureuser", "country": "BR"}
+			for name, v := range decodeAll(doc) {
+				if name == "modules/user.UserSimple" || name == "modules/user.UserBasic" {
+					// These structs already wrote country to JSON before this change.
+					continue
+				}
+				_, decoded := encode(v)
+				So(name+":"+strings.Join(keysOf(decoded), ","), ShouldNotContainSubstring, "country")
+			}
+		})
 	})
 }

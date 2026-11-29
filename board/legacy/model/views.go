@@ -27,7 +27,7 @@ func (u User) Public() coreuser.PublicUser {
 		Validated: u.Validated,
 		Created:   u.Created,
 		Seen:      u.Seen,
-		Profile:   coreuser.PublicProfile{Country: coreuser.ProfileCountry(u.Profile)},
+		Profile:   coreuser.PublicProfile{Country: coreuser.PublicCountry(u.Country, u.Profile)},
 	}
 }
 

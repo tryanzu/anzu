@@ -31,6 +31,10 @@ type User struct {
 	Seen          *time.Time             `bson:"last_seen_at" json:"last_seen_at,omitempty"`
 	Created       time.Time              `bson:"created_at" json:"created_at"`
 	Updated       time.Time              `bson:"updated_at" json:"updated_at"`
+
+	// Country is the top-level country written by profile updates. It is
+	// read for the views only: json-hidden, omitempty so inserts write none.
+	Country string `bson:"country,omitempty" json:"-"`
 }
 
 type UserRole struct {

@@ -27,6 +27,10 @@ type User struct {
 	Validated bool      `bson:"validated" json:"validated"`
 	Banned    bool      `bson:"banned" json:"banned"`
 	Created   time.Time `bson:"created_at" json:"created_at"`
+
+	// Country is the top-level country written by profile updates. It is
+	// read for the views only: json-hidden, omitempty so inserts write none.
+	Country string `bson:"country,omitempty" json:"-"`
 }
 
 type UserPrivate struct {

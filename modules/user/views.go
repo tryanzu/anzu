@@ -58,7 +58,7 @@ func (u User) Public() coreuser.PublicUser {
 		Gaming:       u.Gaming.public(),
 		Validated:    u.Validated,
 		Created:      u.Created,
-		Profile:      coreuser.PublicProfile{Country: coreuser.ProfileCountry(u.Profile)},
+		Profile:      coreuser.PublicProfile{Country: coreuser.PublicCountry(u.Country, u.Profile)},
 	}
 }
 

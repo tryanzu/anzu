@@ -125,6 +125,15 @@ func ProfileCountry(profile map[string]interface{}) string {
 	return ""
 }
 
+// PublicCountry picks the country to show: the top-level country that
+// profile updates write, or else profile.country from older documents.
+func PublicCountry(country string, profile map[string]interface{}) string {
+	if country != "" {
+		return country
+	}
+	return ProfileCountry(profile)
+}
+
 // NotificationCount reads a stored notifications counter of any numeric type.
 func NotificationCount(v interface{}) int {
 	switch n := v.(type) {
@@ -167,7 +176,7 @@ func (usr User) Public() PublicUser {
 		Validated: usr.Validated,
 		Created:   usr.Created,
 		Seen:      usr.Seen,
-		Profile:   PublicProfile{Country: ProfileCountry(usr.Profile)},
+		Profile:   PublicProfile{Country: PublicCountry(usr.Country, usr.Profile)},
 	}
 }
 

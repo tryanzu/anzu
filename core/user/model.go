@@ -43,6 +43,10 @@ type User struct {
 	BannedUntil  *time.Time `bson:"banned_until" json:"-"`
 	BannedReason *string    `bson:"banned_re" json:"-"`
 	BannedTimes  int        `bson:"banned_times" json:"-"`
+
+	// Country is the top-level country written by profile updates. It is
+	// read for the views only: json-hidden, omitempty so inserts write none.
+	Country string `bson:"country,omitempty" json:"-"`
 }
 
 type UserRole struct {
