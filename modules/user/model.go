@@ -38,12 +38,12 @@ type UserPrivate struct {
 	Password           string               `bson:"password,omitempty" json:"-"`
 	Step               int                  `bson:"step,omitempty" json:"step"`
 	Notifications      int                  `bson:"notifications,omitempty" json:"notifications"`
-	Email              string               `bson:"email,omitempty" json:"email,omitempty"`
+	Email              string               `bson:"email,omitempty" json:"-"`
 	Categories         []primitive.ObjectID `bson:"categories,omitempty" json:"categories,omitempty"`
-	Facebook           interface{}          `bson:"facebook,omitempty" json:"facebook,omitempty"`
+	Facebook           interface{}          `bson:"facebook,omitempty" json:"-"`
 	Stats              UserStats            `bson:"stats,omitempty" json:"stats,omitempty"`
 	ReferralCode       string               `bson:"ref_code,omitempty" json:"ref_code"`
-	VerificationCode   string               `bson:"ver_code,omitempty" json:"ver_code"`
+	VerificationCode   string               `bson:"ver_code,omitempty" json:"-"`
 	SessionId          string               `bson:"-" json:"session_id"`
 	Duplicates         []primitive.ObjectID `bson:"duplicates" json:"-"`
 	ConfirmationSent   *time.Time           `bson:"confirm_sent_at" json:"-"`
@@ -91,8 +91,8 @@ type UserBasic struct {
 	Roles        []UserRole         `bson:"roles" json:"roles,omitempty"`
 	Image        string             `bson:"image" json:"image,omitempty"`
 	Description  string             `bson:"description" json:"description"`
-	Email        string             `bson:"email" json:"email,omitempty"`
-	Facebook     interface{}        `bson:"facebook,omitempty" json:"facebook,omitempty"`
+	Email        string             `bson:"email" json:"-"`
+	Facebook     interface{}        `bson:"facebook,omitempty" json:"-"`
 	Gaming       UserGaming         `bson:"gaming,omitempty" json:"gaming,omitempty"`
 
 	Country     string `bson:"country,omitempty" json:"country"`

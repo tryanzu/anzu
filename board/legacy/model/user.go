@@ -15,13 +15,13 @@ type User struct {
 	NameChanges   int                    `bson:"name_changes" json:"name_changes"`
 	Password      string                 `bson:"password" json:"-"`
 	Step          int                    `bson:"step,omitempty" json:"step"`
-	Email         string                 `bson:"email" json:"email,omitempty"`
+	Email         string                 `bson:"email" json:"-"`
 	Categories    []primitive.ObjectID   `bson:"categories,omitempty" json:"categories,omitempty"`
 	Roles         []UserRole             `bson:"roles" json:"roles,omitempty"`
 	Permissions   []string               `bson:"permissions" json:"permissions,omitempty"`
 	Description   string                 `bson:"description" json:"description,omitempty"`
 	Image         string                 `bson:"image" json:"image,omitempty"`
-	Facebook      interface{}            `bson:"facebook,omitempty" json:"facebook,omitempty"`
+	Facebook      interface{}            `bson:"facebook,omitempty" json:"-"`
 	Notifications interface{}            `bson:"notifications,omitempty" json:"notifications,omitempty"`
 	Profile       map[string]interface{} `bson:"profile,omitempty" json:"profile,omitempty"`
 	Gaming        UserGaming             `bson:"gaming,omitempty" json:"gaming,omitempty"`
