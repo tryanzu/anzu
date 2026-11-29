@@ -16,6 +16,10 @@ type User struct {
 	Roles       []UserRole         `bson:"roles" json:"roles,omitempty"`
 	Permissions []string           `bson:"permissions" json:"permissions,omitempty"`
 
+	// UserNameSlug is read for the views only: json-hidden so direct
+	// serializations stay as they were, omitempty so inserts write no empty slug.
+	UserNameSlug string `bson:"username_slug,omitempty" json:"-"`
+
 	Profile map[string]interface{} `bson:"profile,omitempty" json:"profile,omitempty"`
 	Gaming  UserGaming             `bson:"gaming,omitempty" json:"gaming,omitempty"`
 
