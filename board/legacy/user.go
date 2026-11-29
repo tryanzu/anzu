@@ -588,29 +588,6 @@ func (di *UserAPI) UserGetActivity(c *gin.Context) {
 	}
 }
 
-func (di *UserAPI) UserAutocompleteGet(c *gin.Context) {
-
-	// Get the database interface from the DI
-	database := deps.Container.Mgo()
-
-	var users []gin.H
-
-	qs := c.Request.URL.Query()
-	name := qs.Get("search")
-	if name != "" {
-		cursor, err := database.Collection("users").Find(context.Background(), bson.M{"username": bson.M{"$regex": "^" + name, "$options": "i"}}, nil)
-		if err == nil {
-			defer cursor.Close(context.Background())
-			err = cursor.All(context.Background(), &users)
-		}
-		if err != nil {
-			panic(err)
-		}
-
-		c.JSON(200, gin.H{"users": users})
-	}
-}
-
 type userToken struct {
 	Address string   `json:"address"`
 	UserID  string   `json:"user_id"`
