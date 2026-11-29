@@ -20,9 +20,10 @@ jobs:
                   go-version-file: go.mod
 
             - name: golangci-lint
-              uses: golangci/golangci-lint-action@v6
+              uses: golangci/golangci-lint-action@v9
               with:
-                  version: latest
+                  # Exact release; bump together with the README.
+                  version: v2.15.0
 
     build:
         name: Build
