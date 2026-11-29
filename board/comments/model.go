@@ -150,26 +150,34 @@ func (all Comments) WithReplies(deps Deps, max int) (Comments, error) {
 	return list, nil
 }
 
-// WithUsers nested data loaded.
+// WithUsers attaches each comment's author as a user.PublicUser, so readers
+// of the comments never receive the author's private fields.
 func (all Comments) WithUsers(deps Deps) (Comments, error) {
-	list := make(Comments, len(all))
 	users, err := user.FindList(deps, all.UsersScope())
 	if err != nil {
 		return Comments{}, err
 	}
 
+	return all.withAuthors(users), nil
+}
+
+// withAuthors returns a copy of the comments with the public view of each
+// author attached. Comments whose author is not in users get no author.
+func (all Comments) withAuthors(users user.Users) Comments {
+	authors := make(map[primitive.ObjectID]user.PublicUser, len(users))
+	for _, u := range users {
+		authors[u.Id] = u.Public()
+	}
+
+	list := make(Comments, len(all))
 	for n, c := range all {
 		list[n] = c
-
-		for _, r := range users {
-			if r.Id == c.UserId {
-				list[n].User = r
-				break
-			}
+		if author, ok := authors[c.UserId]; ok {
+			list[n].User = author
 		}
 	}
 
-	return list, nil
+	return list
 }
 
 func (all Comments) NestedIDList() (list []primitive.ObjectID) {
