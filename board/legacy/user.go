@@ -163,7 +163,16 @@ func (di *UserAPI) UserGetOne(c *gin.Context) {
 		})
 	}
 
-	c.JSON(200, usr.Data().User)
+	// Other people see only the public view. The email is added only when
+	// the verified requester is the user being viewed.
+	data := usr.Data()
+	if requester, ok := c.Get("userID"); ok {
+		if rid, ok := requester.(primitive.ObjectID); ok && !rid.IsZero() && rid == data.Id {
+			c.JSON(200, u.AdminUser{PublicUser: data.Public(), Email: data.Email})
+			return
+		}
+	}
+	c.JSON(200, data.Public())
 }
 
 func (di *UserAPI) UserGetByToken(c *gin.Context) {
@@ -193,15 +202,15 @@ func (di *UserAPI) UserGetByToken(c *gin.Context) {
 
 	session_id := c.MustGet("session_id").(string)
 
-	data := usr.Data()
-	data.SessionId = session_id
+	self := usr.Data().Self()
+	self.SessionID = session_id
 
-	if len(data.Categories) == 0 {
-		data.Categories = make([]primitive.ObjectID, 0)
+	if len(self.Categories) == 0 {
+		self.Categories = make([]primitive.ObjectID, 0)
 	}
 
-	// Alright, go back and send the user info
-	c.JSON(200, data)
+	// Alright, go back and send the user's own view, without secrets
+	c.JSON(200, self)
 }
 
 func (di UserAPI) UserGetJwtToken(c *gin.Context) {
@@ -423,7 +432,7 @@ func (di *UserAPI) UserUpdateProfile(c *gin.Context) {
 		_ = usr.ConfirmationEmail(deps.Container)
 	}
 
-	c.JSON(200, gin.H{"status": "okay", "user": usr})
+	c.JSON(200, gin.H{"status": "okay", "user": usr.Self()})
 }
 
 func (di *UserAPI) UserValidateEmail(c *gin.Context) {
