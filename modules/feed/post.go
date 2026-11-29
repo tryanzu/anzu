@@ -5,6 +5,7 @@ import (
 
 	"github.com/tryanzu/core/board/votes"
 	"github.com/tryanzu/core/core/content"
+	coreuser "github.com/tryanzu/core/core/user"
 	"github.com/tryanzu/core/deps"
 	"github.com/tryanzu/core/modules/helpers"
 	"github.com/tryanzu/core/modules/user"
@@ -26,7 +27,7 @@ type Post struct {
 	Categories        []string             `bson:"categories" json:"categories"`
 	Category          primitive.ObjectID   `bson:"category" json:"category"`
 	Comments          Comments             `bson:"comments" json:"comments"`
-	Author            *user.UserSimple     `bson:"-" json:"author,omitempty"`
+	Author            *coreuser.PublicUser `bson:"-" json:"author,omitempty"`
 	UserId            primitive.ObjectID   `bson:"user_id,omitempty" json:"user_id,omitempty"`
 	Users             []primitive.ObjectID `bson:"users,omitempty" json:"users,omitempty"`
 	Votes             votes.Votes          `bson:"votes" json:"votes"`
@@ -44,8 +45,22 @@ type Post struct {
 	Deleted           time.Time            `bson:"deleted_at,omitempty" json:"deleted_at,omitempty"`
 
 	// Runtime generated pointers
-	UsersHashtable map[string]interface{} `bson:"-" json:"usersHashtable"`
+	UsersHashtable map[string]coreuser.PublicUser `bson:"-" json:"usersHashtable"`
 	di             *FeedModule
+}
+
+// publicUserFields projects the stored user fields that PublicUser reads.
+var publicUserFields = bson.M{
+	"username":      1,
+	"username_slug": 1,
+	"image":         1,
+	"description":   1,
+	"roles":         1,
+	"gaming":        1,
+	"validated":     1,
+	"created_at":    1,
+	"last_seen_at":  1,
+	"country":       1,
 }
 
 // Set Dependency Injection pointer
@@ -59,13 +74,15 @@ func (self *Post) LoadUsersHashtables() {
 	ids = append(ids, self.UserId)
 
 	if len(ids) == 0 {
-		self.UsersHashtable = make(map[string]interface{})
+		self.UsersHashtable = make(map[string]coreuser.PublicUser)
 		return
 	}
 
 	ctx := context.Background()
 	collection := deps.Container.Mgo().Collection("users")
-	cursor, err := collection.Find(ctx, bson.M{"_id": bson.M{"$in": ids}})
+	cursor, err := collection.Find(ctx, bson.M{"_id": bson.M{"$in": ids}}, &options.FindOptions{
+		Projection: publicUserFields,
+	})
 	if err != nil {
 		panic(err)
 	}
@@ -75,9 +92,9 @@ func (self *Post) LoadUsersHashtables() {
 		panic(err)
 	}
 
-	ht := make(map[string]interface{}, len(users))
+	ht := make(map[string]coreuser.PublicUser, len(users))
 	for _, u := range users {
-		ht[u.UserName] = u
+		ht[u.UserName] = u.Public()
 	}
 
 	self.UsersHashtable = ht
@@ -213,7 +230,7 @@ func (p *Post) LoadUsers() {
 		ctx := context.Background()
 		collection := deps.Container.Mgo().Collection("users")
 		cursor, err := collection.Find(ctx, bson.M{"_id": bson.M{"$in": list}}, &options.FindOptions{
-			Projection: user.UserSimpleFields,
+			Projection: publicUserFields,
 		})
 		if err != nil {
 			panic(err)
@@ -224,17 +241,19 @@ func (p *Post) LoadUsers() {
 			panic(err)
 		}
 
-		usersMap := make(map[primitive.ObjectID]interface{})
+		usersMap := make(map[primitive.ObjectID]coreuser.PublicUser, len(users))
 
-		for i, usr := range users {
-			usersMap[usr.Id] = usr
+		for _, usr := range users {
+			public := usr.Public()
+			usersMap[usr.Id] = public
 
 			if usr.Id == p.UserId {
-				p.Author = &users[i]
+				author := public
+				p.Author = &author
 			}
 
 			if p.Comments.Answer != nil && p.Comments.Answer.UserId == usr.Id {
-				p.Comments.Answer.User = usersMap[usr.Id]
+				p.Comments.Answer.User = public
 			}
 		}
 
