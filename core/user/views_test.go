@@ -297,6 +297,12 @@ func TestUserViews(t *testing.T) {
 		self.SessionID = private.SessionId
 		_, after := encode(self)
 
+		// The stored struct no longer writes email and facebook to JSON, but
+		// GET /v1/user/my returned them, so SelfUser must still carry them.
+		So(before, ShouldNotContainKey, "email")
+		So(before, ShouldNotContainKey, "facebook")
+		before["email"] = fixtureEmail
+		before["facebook"] = map[string]interface{}{"id": fixtureFacebook, "email": fixtureFbEmail}
 		delete(before, "ver_code")
 		delete(before, "password")
 		for key, value := range before {
@@ -305,6 +311,56 @@ func TestUserViews(t *testing.T) {
 		}
 		So(strings.Join(without(keysOf(after), "username_slug"), ","), ShouldEqual, strings.Join(keysOf(before), ","))
 	})
+}
+
+func TestStoredUsersHideSecrets(t *testing.T) {
+	raw, err := bcrypt.GenerateFromPassword([]byte("fixture-password"), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hash := string(raw)
+	hidden := []string{"email", "password", "ver_code", "facebook", "google"}
+
+	for _, f := range fixtures(hash) {
+		f := f
+		Convey("Marshaling "+f.name+" directly writes no secret", t, func() {
+			text, decoded := encode(f.seen)
+			for _, key := range hidden {
+				So(decoded, ShouldNotContainKey, key)
+			}
+			for key, value := range decoded {
+				So(key+"="+toString(value), ShouldNotEqual, key+"="+fixtureEmail)
+			}
+			for _, value := range []string{hash, fixtureCode, fixtureFacebook, fixtureFbEmail} {
+				So(text, ShouldNotContainSubstring, value)
+			}
+		})
+	}
+
+	Convey("The bson mapping of the stored structs is unchanged", t, func() {
+		for _, f := range fixtures(hash) {
+			raw, err := bson.Marshal(f.seen)
+			So(err, ShouldBeNil)
+			var doc bson.M
+			So(bson.Unmarshal(raw, &doc), ShouldBeNil)
+			if f.hasEmail {
+				So(f.name+"="+toString(doc["email"]), ShouldEqual, f.name+"="+fixtureEmail)
+				So(doc, ShouldContainKey, "facebook")
+			}
+			switch f.name {
+			case "core/user.User", "modules/user.UserPrivate", "board/legacy/model.User":
+				So(f.name+"="+toString(doc["password"]), ShouldEqual, f.name+"="+hash)
+			}
+			if f.name == "modules/user.UserPrivate" || f.name == "core/user.User" {
+				So(doc["ver_code"], ShouldEqual, fixtureCode)
+			}
+		}
+	})
+}
+
+func toString(v interface{}) string {
+	s, _ := v.(string)
+	return s
 }
 
 // decodeAll decodes one stored users document into every stored struct.
