@@ -124,7 +124,7 @@ func (c *Client) readWorker() {
 					Channel: "chat:" + channel,
 					Content: SocketEvent{
 						Event:  "star",
-						Params: msg,
+						Params: safeChatParams(msg),
 					}.encode(),
 				}
 				featuredM <- m
@@ -282,7 +282,7 @@ func (c *Client) readChatMessage(e SocketEvent) {
 		Channel: "chat:" + channel,
 		Content: SocketEvent{
 			Event:  "message",
-			Params: chatM,
+			Params: safeChatParams(chatM),
 		}.encode(),
 	}
 	ToChan <- m
@@ -387,8 +387,13 @@ func (c *Client) enterChatChannel(channel string) error {
 				continue
 			}
 		}
+		content, ok := safeChatContent(msg.Content)
+		if !ok {
+			log.Warningf("cannot decode previous chat message content, skipping it")
+			continue
+		}
 		if ch, ok := c.Channels.Load(channel); ok && c != nil {
-			ch.(*glue.Channel).Write(msg.Content)
+			ch.(*glue.Channel).Write(content)
 		}
 	}
 	return nil
