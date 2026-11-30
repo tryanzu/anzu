@@ -172,6 +172,7 @@ func (all Comments) withAuthors(users user.Users) Comments {
 	list := make(Comments, len(all))
 	for n, c := range all {
 		list[n] = c
+		list[n].User = nil
 		if author, ok := authors[c.UserId]; ok {
 			list[n].User = author
 		}

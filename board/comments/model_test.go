@@ -33,7 +33,7 @@ func TestWithAuthors(t *testing.T) {
 		}
 		list := Comments{
 			{Id: primitive.NewObjectID(), UserId: authorID, Content: "hello"},
-			{Id: primitive.NewObjectID(), UserId: primitive.NewObjectID(), Content: "orphan"},
+			{Id: primitive.NewObjectID(), UserId: primitive.NewObjectID(), Content: "orphan", User: author},
 		}
 
 		out := list.withAuthors(user.Users{author})
@@ -41,6 +41,7 @@ func TestWithAuthors(t *testing.T) {
 		So(out[0].User, ShouldResemble, author.Public())
 		So(out[1].User, ShouldBeNil)
 		So(list[0].User, ShouldBeNil)
+		So(list[1].User, ShouldResemble, author)
 
 		raw, err := json.Marshal(out)
 		So(err, ShouldBeNil)
