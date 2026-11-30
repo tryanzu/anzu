@@ -105,8 +105,10 @@ npm run build                 # Production build
 npm run eslint                # Lint JavaScript
 
 # Code Quality
-golangci-lint run             # Lint Go code
-golangci-lint run --fast      # Quick lint checks
+# golangci-lint v2.15.0 (same version as CI), install with:
+#   go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+GOTOOLCHAIN=go1.24.5 golangci-lint run              # Lint Go code (from the repo root)
+GOTOOLCHAIN=go1.24.5 golangci-lint run --fast-only  # Quick lint checks
 
 # Services
 docker compose up             # Start MongoDB, MinIO, mongo-express
@@ -176,7 +178,7 @@ We welcome contributions from the community! Whether it's reporting bugs, sugges
 
 ### Development Workflow
 
-- Run `golangci-lint run` before submitting Go code
+- Run `GOTOOLCHAIN=go1.24.5 golangci-lint run` (golangci-lint v2.15.0) from the repository root before submitting Go code
 - Run `npm run eslint` for frontend changes
 - Use `go build -o anzu ./cmd/anzu && ./anzu api` for backend development
 - Test with the Docker Compose environment
