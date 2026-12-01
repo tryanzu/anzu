@@ -23,7 +23,7 @@ type User struct {
 	Image         string                 `bson:"image" json:"image,omitempty"`
 	Facebook      interface{}            `bson:"facebook,omitempty" json:"-"`
 	Notifications interface{}            `bson:"notifications,omitempty" json:"notifications,omitempty"`
-	Profile       map[string]interface{} `bson:"profile,omitempty" json:"profile,omitempty"`
+	Profile       map[string]interface{} `bson:"profile,omitempty" json:"-"`
 	Gaming        UserGaming             `bson:"gaming,omitempty" json:"gaming,omitempty"`
 	Stats         UserStats              `bson:"stats,omitempty" json:"stats,omitempty"`
 	Version       string                 `bson:"version,omitempty" json:"version,omitempty"`

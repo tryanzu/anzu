@@ -301,7 +301,12 @@ func TestUserViews(t *testing.T) {
 		// GET /v1/user/my returned them, so SelfUser must still carry them.
 		So(before, ShouldNotContainKey, "email")
 		So(before, ShouldNotContainKey, "facebook")
+		So(before, ShouldNotContainKey, "profile")
 		before["email"] = fixtureEmail
+		before["profile"] = map[string]interface{}{
+			"country": fixtureCountry, "bio": "fixture bio", "email": fixtureEmail,
+			"google": map[string]interface{}{"id": fixtureGoogle},
+		}
 		before["facebook"] = map[string]interface{}{"id": fixtureFacebook, "email": fixtureFbEmail}
 		delete(before, "ver_code")
 		delete(before, "password")
@@ -319,7 +324,7 @@ func TestStoredUsersHideSecrets(t *testing.T) {
 		t.Fatal(err)
 	}
 	hash := string(raw)
-	hidden := []string{"email", "password", "ver_code", "facebook", "google"}
+	hidden := []string{"email", "password", "ver_code", "facebook", "google", "profile"}
 
 	for _, f := range fixtures(hash) {
 		f := f
@@ -331,7 +336,7 @@ func TestStoredUsersHideSecrets(t *testing.T) {
 			for key, value := range decoded {
 				So(key+"="+toString(value), ShouldNotEqual, key+"="+fixtureEmail)
 			}
-			for _, value := range []string{hash, fixtureCode, fixtureFacebook, fixtureFbEmail} {
+			for _, value := range []string{hash, fixtureCode, fixtureEmail, fixtureFacebook, fixtureFbEmail, fixtureGoogle} {
 				So(text, ShouldNotContainSubstring, value)
 			}
 		})

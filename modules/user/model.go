@@ -20,7 +20,7 @@ type User struct {
 	// serializations stay as they were, omitempty so inserts write no empty slug.
 	UserNameSlug string `bson:"username_slug,omitempty" json:"-"`
 
-	Profile map[string]interface{} `bson:"profile,omitempty" json:"profile,omitempty"`
+	Profile map[string]interface{} `bson:"profile,omitempty" json:"-"`
 	Gaming  UserGaming             `bson:"gaming,omitempty" json:"gaming,omitempty"`
 
 	Version   string    `bson:"version,omitempty" json:"version,omitempty"`
