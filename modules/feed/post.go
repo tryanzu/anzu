@@ -51,16 +51,20 @@ type Post struct {
 
 // publicUserFields projects the stored user fields that PublicUser reads.
 var publicUserFields = bson.M{
-	"username":      1,
-	"username_slug": 1,
-	"image":         1,
-	"description":   1,
-	"roles":         1,
-	"gaming":        1,
-	"validated":     1,
-	"created_at":    1,
-	"last_seen_at":  1,
-	"country":       1,
+	"username":       1,
+	"username_slug":  1,
+	"image":          1,
+	"description":    1,
+	"roles.name":     1,
+	"gaming.swords":  1,
+	"gaming.tribute": 1,
+	"gaming.shit":    1,
+	"gaming.coins":   1,
+	"gaming.level":   1,
+	"validated":      1,
+	"created_at":     1,
+	"last_seen_at":   1,
+	"country":        1,
 }
 
 // Set Dependency Injection pointer
