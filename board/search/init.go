@@ -22,7 +22,7 @@ const bufferSize = 256
 type User struct {
 	ID       primitive.ObjectID `bson:"_id,omitempty" json:"id"`
 	Username string             `bson:"username" json:"username"`
-	Seen     time.Time          `bson:"last_seen_at" json:"last_seen_at"`
+	Seen     time.Time          `bson:"last_seen_at" json:"last_seen_at,omitzero"`
 	Score    float64            `bson:"-" json:"score"`
 }
 

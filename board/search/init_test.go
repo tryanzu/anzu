@@ -34,4 +34,13 @@ func TestUserJSONKeys(t *testing.T) {
 		So(decoded["username"], ShouldEqual, "admin")
 		So(decoded["score"], ShouldEqual, 0.75)
 	})
+	Convey("An entry for a user never seen omits last_seen_at", t, func() {
+		b, err := json.Marshal(User{ID: primitive.NewObjectID(), Username: "ghost"})
+		So(err, ShouldBeNil)
+
+		var decoded map[string]interface{}
+		So(json.Unmarshal(b, &decoded), ShouldBeNil)
+		_, ok := decoded["last_seen_at"]
+		So(ok, ShouldBeFalse)
+	})
 }
