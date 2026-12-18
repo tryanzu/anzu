@@ -2,6 +2,7 @@ package shell
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -31,6 +32,29 @@ const (
 	CMD_CANCEL = "CMD_CANCEL"
 	CMD_UPDATE = "CMD_UPDATE"
 )
+
+// duplicateUser is how cleanup-emails reads each account that shares an
+// email: the stored user plus its username slug, which the shared user model
+// no longer carries. Backups write only the embedded UserPrivate.
+type duplicateUser struct {
+	user.UserPrivate `bson:",inline"`
+	UserNameSlug     string `bson:"username_slug"`
+}
+
+// duplicateUserEntry returns the text cleanup-emails prints for one account
+// that shares an email: index, id, username, slug in parentheses, then
+// Created, Validated, Swords and Level, each under its own label.
+func duplicateUserEntry(index int, id primitive.ObjectID, username, slug string, created time.Time, validated bool, swords, level int) string {
+	return fmt.Sprintf("%s) %s::%s (%s) \n Created: %s\n Validated: %v\n Swords: %v\n Level: %v\n--------\n",
+		strconv.Itoa(index), id.Hex(),
+		username,
+		slug,
+		created,
+		validated,
+		swords,
+		level,
+	)
+}
 
 func CleanupDuplicatedEmails(c *ishell.Context) {
 	c.ShowPrompt(false)
@@ -77,7 +101,7 @@ func CleanupDuplicatedEmails(c *ishell.Context) {
 			continue
 		}
 
-		var users []user.UserPrivate
+		var users []duplicateUser
 
 		if len(duplicate.List) == 0 {
 			c.Println("Empty duplicate list, skipping")
@@ -104,14 +128,16 @@ func CleanupDuplicatedEmails(c *ishell.Context) {
 
 		c.Println("Disputed email " + duplicate.Email + " has " + strconv.Itoa(len(duplicate.List)) + " duplicates:")
 		for index, usr := range users {
-			c.Printf("%s) %s::%s (%s) \n Created: %s\n Validated: %v\n Swords: %v\n Level: %v\n--------\n",
-				strconv.Itoa(index), usr.Id.Hex(),
+			c.Print(duplicateUserEntry(
+				index,
+				usr.Id,
 				usr.UserName,
+				usr.UserNameSlug,
 				usr.Created,
 				usr.Validated,
 				usr.Gaming.Swords,
 				usr.Gaming.Level,
-			)
+			))
 		}
 
 		action := CMD_NONE
@@ -161,7 +187,7 @@ func CleanupDuplicatedEmails(c *ishell.Context) {
 			}
 
 			upsert := true
-			_, err := db.Collection("users_deleted_list").ReplaceOne(ctx, bson.M{"_id": usr.Id}, usr, &options.ReplaceOptions{Upsert: &upsert})
+			_, err := db.Collection("users_deleted_list").ReplaceOne(ctx, bson.M{"_id": usr.Id}, usr.UserPrivate, &options.ReplaceOptions{Upsert: &upsert})
 			if err != nil {
 				c.Println("Could not backup user", err)
 				continue
