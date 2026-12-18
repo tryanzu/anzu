@@ -3,6 +3,7 @@ package model
 import (
 	"time"
 
+	coreuser "github.com/tryanzu/core/core/user"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -126,7 +127,7 @@ type FeedPost struct {
 	Users      []primitive.ObjectID `bson:"users,omitempty" json:"users,omitempty"`
 	Category   primitive.ObjectID   `bson:"category" json:"category"`
 	Comments   FeedComments         `bson:"comments" json:"comments"`
-	Author     User                 `bson:"author,omitempty" json:"author,omitempty"`
+	Author     *coreuser.PublicUser `bson:"-" json:"author,omitempty"`
 	UserId     primitive.ObjectID   `bson:"user_id,omitempty" json:"user_id,omitempty"`
 	Votes      Votes                `bson:"votes" json:"votes"`
 	Pinned     bool                 `bson:"pinned,omitempty" json:"pinned,omitempty"`

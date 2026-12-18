@@ -13,7 +13,8 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-// Users paginated fetch.
+// Users paginated fetch. Served only behind users:admin, so each item is an
+// AdminUser: the public view plus the email, never the hash or the code.
 func Users(c *gin.Context) {
 	var (
 		limit  = 10
@@ -46,7 +47,11 @@ func Users(c *gin.Context) {
 	if err != nil {
 		panic(err)
 	}
-	c.JSON(200, set)
+	list := make([]user.AdminUser, 0, len(set.List))
+	for _, usr := range set.List {
+		list = append(list, usr.Admin())
+	}
+	c.JSON(200, gin.H{"list": list, "count": set.Count})
 }
 
 func SearchUsers(c *gin.Context) {

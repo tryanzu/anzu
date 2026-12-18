@@ -216,25 +216,9 @@ func (di PostAPI) FeedGet(c *gin.Context) {
 
 			post := &feed[index]
 
-			if _, okay := usersMap[post.UserId]; okay {
-
-				postUser := usersMap[post.UserId]
-
-				var authorLevel int
-
-				if _, stepOkay := postUser.Profile["step"]; stepOkay {
-					authorLevel = 1
-				} else {
-					authorLevel = 0
-				}
-
-				post.Author = model.User{
-					Id:       postUser.Id,
-					UserName: postUser.UserName,
-					Step:     authorLevel,
-					Image:    postUser.Image,
-					Seen:     postUser.Seen,
-				}
+			if postUser, okay := usersMap[post.UserId]; okay {
+				author := postUser.Public()
+				post.Author = &author
 			}
 		}
 
